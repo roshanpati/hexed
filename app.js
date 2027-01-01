@@ -473,6 +473,7 @@ function updateCanAct() {
 function send(list) {
   if (!G.sync.ready) return;
   G.sent = true; updateCanAct();
+  boardEl.classList.remove('picking'); boardEl.dataset.power = '';
   G.sync.update({ acts: [...(Array.isArray(G.sync.mine.acts) ? G.sync.mine.acts : []), ...list] });
 }
 function nudge(el) {
