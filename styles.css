@@ -127,7 +127,9 @@ button { -webkit-user-select: none; user-select: none; }
 
 /* ---------- board ---------- */
 .board-wrap { grid-area: board; min-height: 0; min-width: 0; container-type: size; display: grid; place-items: end center; }  /* phones: board sits low, in thumb reach */
-@media (min-width: 900px) and (min-aspect-ratio: 5/4) { .board-wrap { place-items: center; } }
+/* phones: lift the board by 40% of the spare height so no empty band tops ~22% of the screen (handbook 9.9), still in thumb reach */
+.board-wrap > .board { margin-bottom: calc((100cqh - min(100cqw, 100cqh, 720px)) * .4); }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) { .board-wrap { place-items: center; } .board-wrap > .board { margin-bottom: 0; } }
 .board { --cols: 6; --gap: 6px; --pad: 8px; position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); max-width: 720px; max-height: 720px;
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--gap); padding: var(--pad);
   border-radius: 20px; background: linear-gradient(180deg, rgba(0, 0, 0, .36), rgba(0, 0, 0, .22));
