@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HEXED</title>
+<meta name="description" content="A two-phone memory duel. Flip relics, push your luck, dodge the hex.">
+<meta name="theme-color" content="#1C070C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HEXED">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+
+  <section id="landing" class="screen" aria-label="Start">
+    <div class="land-hero" id="landHero" aria-hidden="true"></div>
+    <div class="land-side">
+    <h1 class="logo">HEXED</h1>
+    <form id="landForm" class="land-form" autocomplete="off">
+      <label class="field">
+        <span class="field-label">Your name</span>
+        <input id="nameInput" maxlength="14" spellcheck="false" enterkeyhint="go">
+      </label>
+      <button id="createBtn" class="btn primary" type="submit">Start a game</button>
+      <button id="practiceBtn" class="btn text" type="button">Practice round</button>
+    </form>
+    <p class="land-foot">2 players &middot; 2 phones</p>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen" aria-label="Room">
+    <div class="lob-wrap">
+      <p class="eyebrow" id="lobEyebrow">Your room</p>
+      <h2 id="roomCode" class="room-code"></h2>
+      <div id="lobHost" class="lob-links">
+        <div class="link-row main">
+          <span class="link-label">Rival&rsquo;s link</span>
+          <input id="inviteLink" readonly aria-label="Rival's link">
+          <div class="link-actions">
+            <button id="shareBtn" class="btn primary" type="button">Send invite</button>
+            <button id="copyBtn" class="btn ghost" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="link-row">
+          <span class="link-label">Your link</span>
+          <input id="selfLink" readonly aria-label="Your link">
+          <button id="copySelf" class="btn ghost sm" type="button">Copy</button>
+        </div>
+      </div>
+      <label class="field lob-name">
+        <span class="field-label">Your name</span>
+        <input id="lobName" maxlength="14" spellcheck="false" enterkeyhint="done">
+      </label>
+      <p id="lobStatus" class="lob-status" role="status"></p>
+      <button id="lobPractice" class="btn text" type="button">Practice while you wait</button>
+    </div>
+  </section>
+
+  <section id="offer" class="screen" aria-labelledby="offerTitle">
+    <div class="lob-wrap offer-wrap">
+      <p class="eyebrow">You&rsquo;re invited</p>
+      <h2 id="offerTitle" class="offer-title">First time here?</h2>
+      <button id="offerTour" class="btn primary wide" type="button">Learn in a minute</button>
+      <button id="offerSkip" class="btn text" type="button">Skip to the table</button>
+    </div>
+  </section>
+
+  <section id="table" class="screen" aria-label="Table">
+    <header class="util">
+      <button id="helpBtn" class="icon-btn" type="button" aria-label="Rules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.6" r=".6"/></svg>
+      </button>
+      <div class="util-mid"><span id="gameLabel"></span><span id="netStatus" class="net" hidden>Reconnecting&hellip;</span></div>
+      <button id="muteBtn" class="icon-btn" type="button" aria-label="Sound"></button>
+    </header>
+
+    <section class="plate them" id="plateThem" aria-label="Rival">
+      <div class="pl-id">
+        <span class="pl-name"></span>
+        <span class="pl-state"></span>
+        <span class="bubble" hidden></span>
+      </div>
+      <div class="pl-bank" aria-label="Rival's banked pairs"></div>
+      <div class="pl-amulet" hidden></div>
+      <div class="pl-score"><b data-score="them">0</b><span class="pl-pairs"></span></div>
+    </section>
+
+    <main class="board-wrap" id="boardWrap">
+      <div class="board" id="board" aria-label="Board"></div>
+    </main>
+
+    <section class="tray" id="tray" data-mode="result" aria-label="This turn">
+      <p class="tray-result" id="resultLine"></p>
+      <div class="tray-haul">
+        <div class="haul-chips" id="haulChips"></div>
+        <div class="haul-txt"><b id="haulPts"></b><span id="haulSub"></span></div>
+      </div>
+      <div class="tray-power" id="powerBar">
+        <span class="pw-icon"></span><span class="pw-label"></span>
+        <button id="stealOpen" class="btn ghost sm" type="button">Choose</button>
+        <button id="powerSkip" class="btn text sm" type="button">Skip</button>
+      </div>
+      <button id="bankBtn" class="btn bank" type="button">Bank <b></b></button>
+    </section>
+
+    <section class="plate me" id="plateMe" aria-label="You">
+      <div class="pl-id">
+        <button class="pl-name name-btn" type="button" id="myName" aria-label="Your name"></button>
+        <span class="pl-state"></span>
+        <span class="bubble" hidden></span>
+        <button id="emoteBtn" class="emote-btn" type="button" aria-label="Say something" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg>
+        </button>
+      </div>
+      <div class="pl-bank" aria-label="Your banked pairs"></div>
+      <div class="pl-amulet" hidden></div>
+      <div class="pl-score"><b data-score="me">0</b><span class="pl-pairs"></span></div>
+    </section>
+  </section>
+
+  <div id="emoteMenu" class="emote-menu" hidden role="menu"></div>
+
+  <div id="sheetBack" class="sheet-back" hidden></div>
+  <section id="helpSheet" class="sheet help" hidden aria-label="Rules"></section>
+  <section id="stealSheet" class="sheet" hidden aria-label="Take a pair"></section>
+  <section id="nameSheet" class="sheet small" hidden aria-label="Your name">
+    <div class="grab" aria-hidden="true"></div>
+    <form id="nameForm" class="name-form">
+      <label class="field"><span class="field-label">Your name</span><input id="nameEdit" maxlength="14" spellcheck="false"></label>
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+  </section>
+
+  <section id="over" class="over" hidden aria-label="Game over"></section>
+
+  <div id="tour" class="tour" hidden>
+    <svg class="tour-dim" aria-hidden="true" preserveAspectRatio="none"><path fill-rule="evenodd" d=""/></svg>
+    <div class="tour-top"><button id="tourSkip" class="tour-skip" type="button">Skip</button><div class="tour-dots" aria-hidden="true"></div></div>
+    <div class="tour-cap" hidden role="status" aria-live="polite"><p class="tour-text"></p></div>
+    <div id="tourEnd" class="tour-end" hidden role="dialog" aria-labelledby="tourEndTitle">
+      <h2 id="tourEndTitle" class="te-title">You&rsquo;re ready.</h2>
+      <p id="tourScore" class="te-line"></p>
+      <button id="tourDone" class="btn primary wide" type="button"></button>
+    </div>
+  </div>
+  <div id="fx" class="fx" aria-hidden="true"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script src="vendor/mqtt.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
