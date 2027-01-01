@@ -4,6 +4,8 @@ import { chromium, webkit, devices } from 'playwright';
 
 const BASE = process.env.BASE || 'http://localhost:8766/';
 const BROWSER = process.env.BROWSER === 'webkit' ? webkit : chromium;
+// WebKit presses are taps: Playwright's WebKit mouse lands ~1,100 px off on this Mac (even on a blank page), and real phones tap anyway.
+const ACT = BROWSER === webkit ? 'tap' : 'click';
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' (' + detail + ')' : ''}`); };
 const errors = [];
@@ -21,12 +23,12 @@ async function at(text, mode) {
   await p.waitForFunction(([t, m]) => { const r = document.getElementById('tour'); return !r.hidden && r.dataset.mode === m && document.querySelector('#tour .tour-text').textContent === t; }, [text, mode], { timeout: 20000, polling: 50 });
   seen.push(text);
 }
-const tile = i => p.locator(`#board .tile[data-i="${i}"]`).click();
-const tapCaption = () => p.locator('#tour .tour-cap').click();
+const tile = i => p.locator(`#board .tile[data-i="${i}"]`)[ACT]();
+const tapCaption = () => p.locator('#tour .tour-cap')[ACT]();
 const outcome = () => p.evaluate(() => document.getElementById('tour').dataset.outcome);
 
 await p.goto(`${BASE}index.html`);
-await p.locator('#practiceBtn').click();
+await p.locator('#practiceBtn')[ACT]();
 await p.waitForFunction(() => document.getElementById('app').dataset.screen === 'table' && document.getElementById('app').dataset.tour === '1', null, { timeout: 10000 });
 check('practice opens on the real table with a 4x4 board', await p.evaluate(() => document.querySelectorAll('#board .tile').length === 16 && document.getElementById('board').dataset.cols === '4'));
 
@@ -45,7 +47,7 @@ await at('Match it.', 'act'); await tile(6);
 await at('Each pair in a row is worth 1 more.', 'tap'); outcomes.push(await outcome()); await tapCaption();
 await at('Bank it. Banked points are safe.', 'act');
 const bankShown = await p.isVisible('#bankBtn');
-await p.locator('#bankBtn').click();
+await p.locator('#bankBtn')[ACT]();
 // 3. the rival's turn
 await at('Their turn. Watch.', 'none');
 await at('Every flip is public. Remember them.', 'tap'); outcomes.push(await outcome()); await tapCaption();
@@ -69,7 +71,7 @@ await at('Torch: peek at 2 tiles. Only you see them.', 'act'); outcomes.push(awa
 await tile(7); await tile(13);
 const peeked = await p.waitForFunction(() => document.querySelectorAll('#board .tile.peek.up').length === 2, null, { timeout: 8000, polling: 30 }).then(() => true).catch(() => false);
 await at('Bank it.', 'act'); outcomes.push(await outcome());
-await p.locator('#bankBtn').click();
+await p.locator('#bankBtn')[ACT]();
 await p.waitForSelector('#tourEnd:not([hidden])', { timeout: 20000 });
 const endText = await p.textContent('#tourScore');
 const doneLabel = await p.textContent('#tourDone');
@@ -83,15 +85,15 @@ check('torch shows 2 tiles to the player', peeked);
 check('finale shows the practice score', /Practice score \d+\./.test(endText), endText);
 check('finale action fits where the tour began', doneLabel === 'Start a game', doneLabel);
 
-await p.locator('#tourDone').click();
+await p.locator('#tourDone')[ACT]();
 await p.waitForFunction(() => document.getElementById('app').dataset.screen === 'lobby' && /#r=\w+&s=1/.test(location.hash), null, { timeout: 15000 });
 check('"Start a game" opens a new room lobby', true, await p.evaluate(() => location.hash));
 check('tour marked done', await p.evaluate(() => localStorage.getItem('hexed:tourDone') === '1'));
 
 // replay from the lobby, then skip
-await p.locator('#lobPractice').click();
+await p.locator('#lobPractice')[ACT]();
 await at('Flip a tile.', 'act');
-await p.locator('#tourSkip').click();
+await p.locator('#tourSkip')[ACT]();
 await p.waitForFunction(() => document.getElementById('app').dataset.screen === 'lobby' && document.getElementById('tour').hidden, null, { timeout: 10000 });
 check('practice replays from the lobby and Skip returns to the lobby', true);
 

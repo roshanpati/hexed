@@ -23,7 +23,7 @@ button, input { font: inherit; color: inherit; }
 button { -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: 3px solid var(--me); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .screen { display: none; }
 #app[data-screen="landing"] #landing, #app[data-screen="lobby"] #lobby, #app[data-screen="offer"] #offer { display: flex; }

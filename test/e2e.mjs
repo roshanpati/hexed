@@ -7,6 +7,8 @@ import { computeState } from '../engine.js';
 
 const BASE = process.env.BASE || 'http://localhost:8766/';
 const BROWSER = process.env.BROWSER === 'webkit' ? webkit : chromium;
+// WebKit presses are taps: Playwright's WebKit mouse lands ~1,100 px off on this Mac (even on a blank page), and real phones tap anyway.
+const ACT = BROWSER === webkit ? 'tap' : 'click';
 const REDUCED = process.env.REDUCED === '1';
 const room = 'E' + Math.random().toString(36).slice(2, 8).toUpperCase();
 let seed = Number(process.env.SEED || Date.now() % 100000);
@@ -111,7 +113,7 @@ while (steps < 400) {
     if (JSON.stringify(d.up) !== JSON.stringify(expectUp)) restFaults.push(`step ${steps} ${nm}: up ${d.up} expected ${expectUp}`);
     if (d.hiddenKinds) restFaults.push(`step ${steps} ${nm}: ${d.hiddenKinds} face-down tiles hold a kind`);
   }
-  const tile = i => actorPage.locator(`#board .tile[data-i="${i}"]`).click();
+  const tile = i => actorPage.locator(`#board .tile[data-i="${i}"]`)[ACT]();
   const acts0 = (await truth())[st.actor === 0 ? 'm1' : 'm2'].acts?.length || 0;
 
   if (st.phase === 'flip1') await tile(chooseFirst(st));
@@ -119,13 +121,13 @@ while (steps < 400) {
   else if (st.phase === 'decide') {
     const hexes = faceDown(st).filter(i => st.board[i] === 'hex');
     if (!hexPlanned && st.haulPts > 0 && !st.amulets[st.actor] && hexes.length) { hexPlanned = true; tally.tapContinue++; await tile(hexes[0]); }
-    else if (st.haulPts >= 8 || rand() < 0.35) { tally.bank++; await actorPage.locator('#bankBtn').click(); }
+    else if (st.haulPts >= 8 || rand() < 0.35) { tally.bank++; await actorPage.locator('#bankBtn')[ACT](); }
     else { tally.tapContinue++; await tile(chooseFirst(st)); }
   } else if (st.phase === 'power') {
     const p = st.power;
-    if (!tally.skip && (p === 'peek' || p === 'swap') && tally[p] >= 1) { tally.skip++; await actorPage.locator('#powerSkip').click(); }
+    if (!tally.skip && (p === 'peek' || p === 'swap') && tally[p] >= 1) { tally.skip++; await actorPage.locator('#powerSkip')[ACT](); }
     else if (p === 'steal') {
-      await actorPage.locator('#stealSheet .steal-pair').first().click();
+      await actorPage.locator('#stealSheet .steal-pair').first()[ACT]();
       tally.steal++;
     } else {
       const [x, y] = faceDown(st).sort(() => rand() - 0.5);
@@ -174,11 +176,11 @@ check('game over shown on both, winner mirrored', oa.w === expectA && ob.w === m
 check('game over scores mirrored', oa.s === `${end.scores[0]}-${end.scores[1]}` && ob.s === `${end.scores[1]}-${end.scores[0]}`, `${oa.s} / ${ob.s}`);
 
 // ---------- rematch ----------
-await A.locator('#rematchBtn').click();
+await A.locator('#rematchBtn')[ACT]();
 await A.waitForFunction(() => over.dataset.rematch === 'waiting', null, { timeout: 10000 });
 await B.waitForFunction(() => over.dataset.rematch === 'asked', null, { timeout: 20000 });
 check('rematch request reaches the rival', true);
-await B.locator('#rematchBtn').click();
+await B.locator('#rematchBtn')[ACT]();
 await Promise.all(pages.map(p => p.waitForFunction(() => document.getElementById('over').hidden && document.getElementById('app').dataset.phase === 'flip1' && document.getElementById('gameLabel').textContent === 'Game 2', null, { timeout: 20000 })));
 const r2 = await truth();
 const [ra, rb] = await Promise.all([dom(A), dom(B)]);
