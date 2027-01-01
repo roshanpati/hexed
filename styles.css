@@ -344,3 +344,6 @@ button { -webkit-user-select: none; user-select: none; }
   .board.cursed::after { opacity: .6; transition: opacity var(--t-fade); }
   .plate::before { transition: opacity var(--t-fade); transform: none; }
 }
+
+/* the table never scrolls (a 1 px rounding overflow let iOS rubber-band the page) */
+body:has(#app[data-screen="table"]) { overflow: hidden; overscroll-behavior: none; }
